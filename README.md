@@ -108,6 +108,8 @@ python3 review.py --utc-offset 9                     # 時差を決める
 python3 -m unittest discover tests
 ```
 
+追加のライブラリは要りません。最後に `OK` と出れば合格です。自動の実行は置いていないので、変更したら手元で動かしてください。Python 3.11から3.13までのLinuxで確かめています。
+
 ## In English
 
 Counts the prompts you gave Claude Code, Codex, ChatGPT and Claude over a year and draws them as a river. Runs locally with Python 3.10+, no dependencies and no network access. The screen text is in Japanese. The phrase patterns cover Japanese and a few common English phrases.
