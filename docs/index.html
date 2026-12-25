@@ -20,6 +20,11 @@
 html {
   background: var(--deep);
 }
+/* 見出しは、読点や<wbr>の所でだけ折る */
+h1,
+h2 {
+  word-break: keep-all;
+}
 body {
   margin: 0;
   color: var(--ink);
@@ -108,6 +113,7 @@ html:not(.live) #bar {
   display: block;
 }
 #word {
+  white-space: nowrap;
   font-size: 1.9em;
   color: #8fe9f5;
 }
@@ -318,7 +324,7 @@ footer {
 <div class="scene" id="s0"><h1><span>今年、AIに何回</span><span id="word">「続けて」</span><span>と言いましたか。</span></h1></div>
 <div class="scene" id="s1"><h2>1年分の指示が、<br>1本の川になる。</h2><p>粒の1つ1つが、AIに出した指示。川の幅は、その週に頼んだ数です。</p></div>
 <div class="scene" id="s2"><h2>くり返した言葉は、<br>色になる。</h2><ul class="key"><li><i style="background:#ff6e8c"></i>直しのお願い</li><li><i style="background:#6eaaff"></i>念押し</li><li><i style="background:#50f096"></i>確認のお願い</li><li><i style="background:#b096ff"></i>同じ文の使い回し</li><li><i style="background:#ffb03c"></i>先へ進める合図</li></ul></div>
-<div class="scene top" id="s3"><h2>Claude Codeの会話は、<br><span class="hot">30日で消える。</span></h2><p>初期設定では、古い会話の記録から順に消えていきます。</p></div>
+<div class="scene top" id="s3"><h2>Claude&nbsp;Codeの<wbr>会話は、<br><span class="hot">30日で消える。</span></h2><p>初期設定では、古い会話の記録から順に消えていきます。</p></div>
 <div class="scene top" id="s4"><h2>打った言葉は、<br>残っている。</h2><p>入力の履歴は、自分で消すまで残ります。消えた月は、そこから戻せます。<br><small>戻せるのは、主にターミナルで打った文です。</small></p></div>
 <div class="scene" id="s5"><h2>あなたの1年は、<br>どんな形ですか。</h2><div><div class="nums"><span><b>2,181件</b>出した指示</span><span><b>235日</b>頼んだ日</span><span><b>10日</b>最長の連続</span></div><a class="go" href="#start">自分の1年を見る</a></div></div>
 </div><div id="hint">スクロール</div>
