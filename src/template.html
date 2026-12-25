@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__TITLE__</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #08262d;
+  --deep: #051b20;
+  --line: #23505a;
+  --soft: #a9c6c7;
+  --ink: #eef7f5;
+  --foam: #d9f3ee;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.75 'Hiragino Sans',
+    'Noto Sans JP',
+    'Yu Gothic UI',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+header,
+section {
+  padding: 36px max(5vw, 16px);
+}
+section {
+  border-top: 1px solid var(--line);
+}
+h1 {
+  font:
+    700 clamp(30px, 6vw, 56px)/1.25 'Hiragino Mincho ProN',
+    'Noto Serif JP',
+    'Yu Mincho',
+    serif;
+  margin: 0 0 8px;
+}
+h2 {
+  font-size: 22px;
+  line-height: 1.4;
+  margin: 0 0 6px;
+}
+p {
+  margin: 0 0 12px;
+  max-width: 44em;
+}
+.soft {
+  color: var(--soft);
+}
+#facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px 28px;
+  margin: 20px 0 0;
+}
+#facts b {
+  display: block;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.2;
+}
+#river {
+  height: clamp(280px, 44vw, 440px);
+  background: var(--deep);
+  touch-action: pan-y;
+}
+#river svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+input {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--foam);
+}
+#chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  min-height: 44px;
+  padding: 6px 16px;
+  cursor: pointer;
+}
+button[aria-pressed='true'],
+button.main {
+  background: var(--foam);
+  color: var(--bg);
+  border-color: var(--foam);
+}
+button i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+:focus-visible {
+  outline: 3px solid var(--foam);
+  outline-offset: 3px;
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+td,
+th {
+  padding: 6px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+#heat {
+  display: grid;
+  grid-template-columns: 2em repeat(24, minmax(9px, 1fr));
+  gap: 3px;
+  max-width: 860px;
+  font-size: 12px;
+  align-items: center;
+}
+#heat i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--foam);
+}
+#heat span {
+  white-space: nowrap;
+}
+#card {
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  display: block;
+  margin: 12px 0;
+  border-radius: 12px;
+}
+</style></head><body>
+<header><h1>__TITLE__</h1><p class="soft" id="span"></p><div id="facts"></div></header>
+<div id="river" role="img" aria-label="週ごとの指示の数と型の内訳。同じ数値は下の表にある。"><svg></svg></div>
+<section><h2>川の幅は、その週に出した指示の数</h2><p class="soft">色の付いた層は、「直して」「確認して」のような決まった型に当たった指示。型を選ぶと、その層だけが残る。</p><label for="week">週を選ぶ</label><input id="week" type="range" min="0"><p id="read" aria-live="polite"></p><div id="chips"></div>
+<details><summary>週ごとの数値を表で見る</summary><div class="scroll"><table id="weeks"></table></div></details></section>
+<section><h2>前半と後半で、頼み方はどう変わったか</h2><p class="soft" id="cut"></p><div class="scroll"><table id="halves"></table></div></section>
+<section><h2>どの曜日の、何時に頼んでいたか</h2><p class="soft">濃いほど多い。</p><div id="heat" role="img"></div></section>
+<section><h2>数えられた範囲</h2><p class="soft">残っていた記録だけを数えている。始まりが遅い道具は、使い始めた日ではなく、記録が残っている最初の日。</p><div class="scroll"><table id="sources"></table></div></section>
+<section><h2>共有用の画像</h2><p class="soft">入るのは数字と図だけ。指示の文、会話の題名、フォルダの名前は入らない。</p><canvas id="card" width="1200" height="630" role="img" aria-label="数字だけの共有用画像"></canvas><button class="main" id="save" type="button">画像を保存する</button></section>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+  const D = JSON.parse(document.getElementById('data').textContent),
+    R = D.weeks,
+    S = D.series,
+    $ = s => document.querySelector(s),
+    box = $('#river');
+  const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`),
+    sum = r => r.slice(1).reduce((a, b) => a + b, 0),
+    top = Math.max(...R.map(sum), 1),
+    n = v => Number(v).toLocaleString('ja-JP'),
+    pc = v => Math.round(v * 100) + '%',
+    md = d => `${+d.slice(5, 7)}月${+d.slice(8)}日`;
+  let sel = R.length - 1,
+    hot = 0;
+  $('#span').textContent =
+    `${md(D.first)}から${md(D.last)}まで。${D.sources.map(s => s.name).join('、')}の記録から。${D.demo ? 'このページのデータはすべて架空。' : ''}`;
+  const facts = [
+    [n(D.messages) + '件', '出した指示'],
+    [n(D.active_days) + '日', 'AIに頼んだ日'],
+    [n(D.streak) + '日', 'いちばん長い連続'],
+    [D.busy_hour + '時台', 'いちばん頼んだ時間'],
+    [n(D.go_on) + '回', '「続けて」と頼んだ回数'],
+    [pc(D.repeat), '決まった型に当たった指示'],
+  ];
+  $('#facts').innerHTML = facts.map(f => `<div><b>${f[0]}</b>${f[1]}</div>`).join('');
+  const curve = P =>
+    P.map((p, i) => {
+      if (!i) return p.join(' ');
+      const q = P[i - 1],
+        m = (p[0] + q[0]) / 2;
+      return `C${m} ${q[1]} ${m} ${p[1]} ${p[0]} ${p[1]}`;
+    }).join('');
+  function paths(W, H, pad, mid, k) {
+    const Q = R.length > 1 ? R : [R[0], R[0]],
+      step = (W - pad * 2) / (Q.length - 1),
+      X = i => pad + i * step,
+      L = Q.map((r, i) => {
+        let y = mid(i) - (sum(r) * k) / 2;
+        return [y, ...r.slice(1).map(v => (y += v * k))];
+      });
+    return {
+      X,
+      d: S.map((c, j) => `M${curve(L.map((l, i) => [X(i), l[j]]))}L${curve(L.map((l, i) => [X(i), l[j + 1]]).reverse())}Z`),
+    };
+  }
+  function draw() {
+    const W = box.clientWidth,
+      H = box.clientHeight,
+      { X, d } = paths(W, H, Math.max(16, W * 0.05), i => H * 0.48 + Math.sin(i / 5) * H * 0.05, (H * 0.6) / top);
+    let s = S.map((c, j) => `<path d="${d[j]}" fill="${esc(c.color)}" opacity="${hot && hot !== j ? 0.2 : 1}"/>`).join('');
+    for (const g of D.marks || []) {
+      if (g.day < D.first || g.day > D.last) continue;
+      let i = R.findLastIndex(r => r[0] <= g.day);
+      if (i < 0) continue;
+      const x = X(i);
+      s += `<path d="M${x - 5} ${H * 0.12}V${H * 0.86}M${x + 5} ${H * 0.12}V${H * 0.86}" stroke="#d9f3ee" stroke-width="2.5"/><text x="${x}" y="${H * 0.08}" text-anchor="middle" fill="#eef7f5" font-size="14">${esc(g.name)}</text>`;
+    }
+    let last = -99;
+    R.forEach((r, i) => {
+      const m = +r[0].slice(5, 7);
+      if ((i && m === +R[i - 1][0].slice(5, 7)) || X(i) - last < 44) return;
+      last = X(i);
+      s += `<text x="${X(i)}" y="${H - 12}" fill="#a9c6c7" font-size="14" text-anchor="${i ? 'middle' : 'start'}">${m}月</text>`;
+    });
+    s += `<path d="M${X(sel)} ${H * 0.12}V${H * 0.88}" stroke="#eef7f5" stroke-dasharray="3 5"/>`;
+    $('#river svg').setAttribute('viewBox', `0 0 ${W} ${H}`);
+    $('#river svg').innerHTML = s;
+    const r = R[sel];
+    $('#read').textContent = `${md(r[0])}の週: ${sum(r)}件（${S.map((c, j) => c.name + ' ' + r[j + 1]).join('、')}）`;
+  }
+  $('#week').max = R.length - 1;
+  $('#week').value = sel;
+  $('#week').addEventListener('input', e => {
+    sel = +e.target.value;
+    draw();
+  });
+  $('#chips').innerHTML = S.slice(1)
+    .map(
+      (c, j) =>
+        `<button type="button" aria-pressed="false" data-j="${j + 1}"><i style="background:${esc(c.color)}"></i>${esc(c.name)} ${n(R.reduce((a, r) => a + r[j + 2], 0))}</button>`,
+    )
+    .join('');
+  $('#chips').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    hot = hot === +b.dataset.j ? 0 : +b.dataset.j;
+    document.querySelectorAll('#chips button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.j === hot));
+    draw();
+  });
+  const table = (q, head, rows) =>
+    ($(q).innerHTML =
+      `<tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>` +
+      rows.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join(''));
+  table('#weeks', ['週', ...S.map(c => c.name)], R);
+  const [A, B] = D.halves;
+  $('#cut').textContent = `${md(D.middle)}までと、その翌日からを比べる。`;
+  table(
+    '#halves',
+    ['', '前半', '後半'],
+    [
+      ['指示の数', n(A.count), n(B.count)],
+      ['1件の長さ（中央値）', Math.round(A.length) + '字', Math.round(B.length) + '字'],
+      ...S.slice(1).map(c => [c.name, pc(A.share[c.key] || 0), pc(B.share[c.key] || 0)]),
+    ],
+  );
+  table(
+    '#sources',
+    ['道具', '件数', '最初の日', '最後の日'],
+    D.sources.map(s => [s.name, n(s.count), s.first, s.last]),
+  );
+  const hm = Math.max(...D.heat.flat(), 1);
+  $('#heat').setAttribute('aria-label', `いちばん多いのは${D.busy_hour}時台`);
+  $('#heat').innerHTML =
+    ['月', '火', '水', '木', '金', '土', '日']
+      .map(
+        (d, i) =>
+          `<span>${d}</span>` +
+          D.heat[i].map((v, h) => `<i style="opacity:${0.06 + (0.94 * v) / hm}" title="${d}曜 ${h}時台 ${v}件"></i>`).join(''),
+      )
+      .join('') +
+    '<span></span>' +
+    Array.from({ length: 24 }, (_, h) => `<span>${h % 6 ? '' : h}</span>`).join('');
+  {
+    const c = $('#card').getContext('2d'),
+      W = 1200,
+      H = 630,
+      F = '"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif';
+    c.fillStyle = '#051b20';
+    c.fillRect(0, 0, W, H);
+    const { d } = paths(W, H, -10, i => 350 + Math.sin(i / 5) * 22, 190 / top);
+    S.forEach((s, j) => {
+      c.fillStyle = s.color;
+      c.fill(new Path2D(d[j]));
+    });
+    c.fillStyle = '#eef7f5';
+    c.font = `700 46px ${F}`;
+    c.fillText(D.title, 56, 92, W - 112);
+    c.font = `400 24px ${F}`;
+    c.fillStyle = '#a9c6c7';
+    c.fillText(`${D.first.replaceAll('-', '.')} – ${D.last.replaceAll('-', '.')}${D.demo ? '（架空のデータ）' : ''}`, 56, 134);
+    facts.slice(0, 5).forEach((f, i) => {
+      const x = 56 + i * 222;
+      c.fillStyle = '#eef7f5';
+      c.font = `700 44px ${F}`;
+      c.fillText(f[0], x, 540, 205);
+      c.fillStyle = '#a9c6c7';
+      c.font = `400 19px ${F}`;
+      c.fillText(f[1], x, 576, 205);
+    });
+    c.font = `400 18px ${F}`;
+    c.textAlign = 'right';
+    c.fillText('ai-instruction-river', W - 56, 92);
+  }
+  $('#save').addEventListener('click', () =>
+    $('#card').toBlob(b => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = 'ai-instruction-river.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+    }),
+  );
+  const watch = new ResizeObserver(draw);
+  watch.observe(box);
+  draw();
+}
+</script></body></html>

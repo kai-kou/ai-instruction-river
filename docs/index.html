@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>今年、AIに何回「続けて」と言いましたか</title>
+<meta name="description" content="Claude Code、Codex、ChatGPT、Claudeの記録から、AIに出した1年分の指示を手元だけで数えて、川の図にする無料の道具です。">
+<meta property="og:title" content="今年、AIに何回「続けて」と言いましたか"><meta property="og:description" content="AIに出した1年分の指示を、手元だけで数えて川の図にする無料の道具。"><meta property="og:type" content="website">
+<meta property="og:image" content="https://kai-kou.github.io/ai-instruction-river/og.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#02090c">
+<style>
+:root {
+  color-scheme: dark;
+  --ink: #eefafa;
+  --soft: #a3c8ce;
+  --amber: #ffbe5c;
+  --deep: #02090c;
+  --line: #1d4650;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  background: var(--deep);
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    17px/1.8 'Hiragino Sans',
+    'Noto Sans JP',
+    'Yu Gothic UI',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#back,
+#river {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  display: block;
+}
+#back {
+  background: #02090c url(bg.jpg) center/cover;
+}
+html:not(.live) #river,
+html:not(.live) #hint,
+html:not(.live) #bar {
+  display: none;
+}
+#stage {
+  position: relative;
+}
+.live #stage {
+  height: 1050vh;
+}
+.live .scene {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.scene {
+  min-height: 64vh;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  text-align: center;
+  padding: 0 20px max(13vh, 70px);
+  text-shadow:
+    0 0 28px #010a0e,
+    0 0 10px #010a0e;
+}
+.scene.top {
+  align-content: start;
+  padding-top: max(11vh, 72px);
+}
+.scene h1,
+.scene h2 {
+  margin: 0;
+  font-weight: 900;
+  font-size: clamp(34px, 7.4vw, 92px);
+  line-height: 1.22;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.scene p {
+  margin: 0.7em 0 0;
+  color: var(--soft);
+  max-width: 34em;
+}
+.scene .hot {
+  color: var(--amber);
+}
+#s0 {
+  align-content: stretch;
+  min-height: 100vh;
+  padding-block: max(20vh, 90px) max(23vh, 120px);
+}
+#s0 h1 {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#s0 span {
+  display: block;
+}
+#word {
+  font-size: 1.9em;
+  color: #8fe9f5;
+}
+.live #s0 {
+  min-height: 0;
+}
+.live #word {
+  opacity: 0;
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  list-style: none;
+  margin: 0.7em 0 0;
+  padding: 0;
+  font-weight: 700;
+}
+.key i {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  margin-right: 0.45em;
+}
+#s5 {
+  align-content: space-between;
+  padding-top: max(8vh, 64px);
+  padding-bottom: max(7vh, 44px);
+}
+#s5 b {
+  font-size: clamp(26px, 3.4vw, 44px);
+  display: block;
+  line-height: 1.3;
+}
+.nums {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 36px;
+  color: var(--soft);
+}
+.nums b {
+  color: var(--ink);
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 8px 30px;
+  border-radius: 28px;
+  background: var(--amber);
+  color: #1b1002;
+  font-weight: 800;
+  text-decoration: none;
+  pointer-events: auto;
+  text-shadow: none;
+  margin-top: 14px;
+}
+.go:hover {
+  background: #ffd08a;
+}
+#hint {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  translate: -50%;
+  color: var(--soft);
+  font-size: 14px;
+  pointer-events: none;
+}
+#hint::after {
+  content: '';
+  display: block;
+  width: 2px;
+  height: 34px;
+  margin: 6px auto 0;
+  background: linear-gradient(var(--soft), transparent);
+  animation: drop 1.8s infinite;
+}
+@keyframes drop {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  60% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+#bar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 3px;
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: var(--amber);
+}
+main {
+  position: relative;
+  background: linear-gradient(#02090c00, #04161b 120px);
+  padding: 180px max(6vw, 20px) 60px;
+}
+main > * {
+  max-width: 900px;
+  margin-inline: auto;
+}
+main h2 {
+  font-size: clamp(28px, 4.6vw, 46px);
+  line-height: 1.35;
+  margin: 0 auto 14px;
+  font-weight: 900;
+  text-wrap: balance;
+}
+main section {
+  padding: 44px 0;
+  border-top: 1px solid var(--line);
+}
+main section:first-child {
+  border: 0;
+}
+h3 {
+  margin: 28px 0 4px;
+  font-size: 20px;
+}
+pre {
+  background: #010608;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font:
+    14px/1.7 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  margin: 10px 0 0;
+  text-align: left;
+}
+.copy {
+  position: relative;
+}
+.copy button {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: #0b2a32;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 4px 16px;
+  margin-top: 8px;
+  cursor: pointer;
+}
+main a {
+  color: var(--amber);
+}
+main a.go {
+  color: #1b1002;
+}
+dt {
+  font-weight: 800;
+  margin-top: 18px;
+}
+dd {
+  margin: 0;
+  color: var(--soft);
+}
+footer {
+  color: var(--soft);
+  font-size: 14px;
+  padding-top: 30px;
+}
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 4px;
+}
+.skip {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  top: 12px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 16px;
+  border-radius: 22px;
+  background: #04161bcc;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+  border: 1px solid var(--line);
+}
+@media (prefers-reduced-motion: reduce) {
+  #hint::after {
+    animation: none;
+  }
+}
+</style></head><body>
+<a class="skip" href="#start">使い方へ</a><div id="back"></div><canvas id="river" aria-hidden="true"></canvas><div id="bar"></div>
+<div id="stage">
+<div class="scene" id="s0"><h1><span>今年、AIに何回</span><span id="word">「続けて」</span><span>と言いましたか。</span></h1></div>
+<div class="scene" id="s1"><h2>1年分の指示が、<br>1本の川になる。</h2><p>粒の1つ1つが、AIに出した指示。川の幅は、その週に頼んだ数です。</p></div>
+<div class="scene" id="s2"><h2>くり返した言葉は、<br>色になる。</h2><ul class="key"><li><i style="background:#ff6e8c"></i>直しのお願い</li><li><i style="background:#6eaaff"></i>念押し</li><li><i style="background:#50f096"></i>確認のお願い</li><li><i style="background:#b096ff"></i>同じ文の使い回し</li><li><i style="background:#ffb03c"></i>先へ進める合図</li></ul></div>
+<div class="scene top" id="s3"><h2>Claude Codeの会話は、<br><span class="hot">30日で消える。</span></h2><p>初期設定では、古い会話の記録から順に消えていきます。</p></div>
+<div class="scene top" id="s4"><h2>打った言葉は、<br>残っている。</h2><p>入力の履歴は、自分で消すまで残ります。消えた月は、そこから戻せます。<br><small>戻せるのは、主にターミナルで打った文です。</small></p></div>
+<div class="scene" id="s5"><h2>あなたの1年は、<br>どんな形ですか。</h2><div><div class="nums"><span><b>2,181件</b>出した指示</span><span><b>235日</b>頼んだ日</span><span><b>10日</b>最長の連続</span></div><a class="go" href="#start">自分の1年を見る</a></div></div>
+</div><div id="hint">スクロール</div>
+<main id="start">
+<section><h2>自分のパソコンだけで、数えられます</h2><p>Python 3.10以上があれば動きます。追加のライブラリも、アカウントも要りません。記録を外へ送ることもありません。</p>
+<h3>1. 架空のデータで試す</h3><div class="copy"><pre>git clone --depth 1 https://github.com/kai-kou/ai-instruction-river.git
+cd ai-instruction-river
+python3 review.py --demo --open</pre></div>
+<h3>2. 自分の記録で見る</h3><p>Claude CodeとCodexの記録は、置き場所を自動で見つけます。</p><div class="copy"><pre>python3 review.py --open</pre></div>
+<h3>3. ChatGPTとClaudeの会話も足す</h3><p>設定画面から書き出したzipを、そのまま渡します。ChatGPTの書き出しは届くまで最大7日かかるので、先に申し込んでおくと安心です。</p><div class="copy"><pre>python3 review.py --export chatgpt.zip --export claude.zip --open</pre></div>
+<p><a class="go" href="https://github.com/kai-kou/ai-instruction-river">GitHubで手に入れる</a></p></section>
+<section><h2>AIエージェントに、振り返りごと任せる</h2><p>フォルダをClaude CodeやCodexで開いて、こう頼みます。集め方、読み方、守ることは、同梱の手順書に書いてあります。</p><div class="copy"><pre>AGENTS.mdを読んで、私の今年のAIの使い方を振り返ってください。</pre></div><p>くり返していた指示のうち、ルールや自動化に移せそうなものを、理由つきで3つまで挙げます。</p></section>
+<section><h2>気になること</h2><dl><dt>指示の中身は、外に出ませんか</dt><dd>この道具は通信をしません。共有用の画像に入るのも、数字と図だけです。ただし、AIエージェントに中身を読ませると、そのAIの提供元へは送られます。手順書では、読む前に確認を取るようにしています。</dd><dt>去年の分も見られますか</dt><dd>記録が残っていれば、年を選べます。残っていない月は、数えられません。Claude Codeの入力履歴から戻せるのは、主にターミナルで打った文です。VS Code拡張から送った文は履歴に入らないという報告があり、今の版で起きるかは確かめていません。</dd><dt>件数が多いほど、使いこなせているのですか</dt><dd>いいえ。少ない指示で済むのは、任せ方がうまくなった結果かもしれません。点数は付けません。</dd></dl></section>
+<footer>このページの川と数字は、すべて架空のデータです。MITライセンス。作った人: <a href="https://github.com/kai-kou">kai-kou</a></footer>
+</main>
+<script type="module">
+import { createScene, buildPoints, smooth, DURATION } from './scene.js';
+import { weeks, glyph, digits } from './demo-data.js';
+const $ = s => document.querySelector(s),
+  canvas = $('#river'),
+  still = matchMedia('(prefers-reduced-motion: reduce)');
+// [要素, 出始め, 出終わり, 消え始め, 消え終わり]（場面の秒）
+const SCENES = [
+  ['#s0', -1, -0.5, 2.6, 3.2],
+  ['#s1', 5.2, 5.9, 8, 8.6],
+  ['#s2', 9, 9.7, 12, 12.6],
+  ['#s3', 14, 14.6, 16.9, 17.3],
+  ['#s4', 17.7, 18.3, 19.9, 20.4],
+  ['#s5', 24, 25, 99, 100],
+].map(([q, ...r]) => [$(q), ...r]);
+const stage = $('#stage'),
+  progress = () => Math.min(1, Math.max(0, scrollY / (stage.offsetHeight - innerHeight)));
+let render = null,
+  scale = Math.min(devicePixelRatio || 1, 1.6),
+  shown = 0,
+  slow = 0,
+  last = 0;
+const small = Math.min(innerWidth, innerHeight) < 600;
+// 動きを減らす設定の人と、3Dを描けない環境には、静止画と文章のページをそのまま見せる
+const flat = () => {
+  render = null;
+  document.documentElement.classList.remove('live');
+  for (const [e] of SCENES) e.removeAttribute('style');
+};
+if (!still.matches)
+  try {
+    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    if (gl) render = createScene(gl, buildPoints(weeks, glyph, digits, small ? 60000 : 120000));
+  } catch (error) {
+    console.warn(error);
+  }
+canvas.addEventListener('webglcontextlost', flat);
+still.addEventListener('change', () => still.matches && flat());
+if (render) document.documentElement.classList.add('live');
+function frame(ms) {
+  if (!render) return;
+  const goal = progress() * DURATION,
+    dt = Math.min(0.1, (ms - last) / 1000);
+  last = ms;
+  shown += (goal - shown) * (1 - Math.exp(-dt * 7));
+  for (const [e, a, b, c, d] of SCENES) {
+    const o = smooth(a, b, shown) * (1 - smooth(c, d, shown));
+    e.style.opacity = o;
+    e.style.visibility = o > 0.01 ? 'visible' : 'hidden';
+  }
+  $('#hint').style.opacity = 1 - smooth(0.1, 1, shown);
+  $('#bar').style.transform = `scaleX(${shown / DURATION})`;
+  const covered = $('main').getBoundingClientRect().top < -160;
+  if (!covered) {
+    const w = Math.max(2, Math.round(canvas.clientWidth * scale)),
+      h = Math.max(2, Math.round(canvas.clientHeight * scale));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    render(shown, w, h, { now: ms / 1000 });
+    slow = dt > 0.034 ? slow + 1 : Math.max(0, slow - 0.5); // 重い端末では、描く細かさを落とす
+    if (slow > 24 && scale > 0.6) {
+      scale *= 0.8;
+      slow = 0;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+if (render) requestAnimationFrame(frame);
+document.querySelectorAll('.copy').forEach(box => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = 'コピー';
+  b.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(box.querySelector('pre').textContent);
+      b.textContent = 'コピーしました';
+    } catch {
+      b.textContent = '選んでコピーしてください';
+    }
+    setTimeout(() => (b.textContent = 'コピー'), 2000);
+  });
+  box.append(b);
+});
+</script></body></html>

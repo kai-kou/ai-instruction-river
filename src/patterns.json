@@ -1,0 +1,7 @@
+[
+  {"key": "push", "name": "先へ進める合図", "color": "#d98200", "min": 1, "all": ["^((はい|ok|okay|了解(です)?|では|それでは|yes)[、,。.\\s]*)?(はい|ok|okay|了解(です)?|(続けて|つづけて|進めて|すすめて)(ください|下さい|お願いします|ね)?|続き(を|お願いします|をお願いします)?|(よろしく|それで)?お願いします|それで(進めて|いいです)(ください)?|yes|y|(please )?(continue|keep going|go on|go ahead|proceed|next)( please)?)[\\s。.!！]*$"]},
+  {"key": "fanout", "name": "同じ文の使い回し", "color": "#8f7cf0", "fanout": true},
+  {"key": "redo", "name": "直しのお願い", "color": "#e0567a", "min": 1, "all": ["(?<!どう)(?<!何が)違(う|い)ます(?!か)|そうではな|やり直し|(?<!見)直して|修正して|元に戻して|動か(ない|ません)|\\b(that's wrong|not what I|redo|revert|still (broken|failing)|fix (it|this|that))\\b"]},
+  {"key": "remind", "name": "念押し", "color": "#3f8fd6", "min": 1, "all": ["今後は|これからは(?!じ)|必ず(?!しも)|毎回|忘れずに|前にも|さっきも|言った(よう|とお)|(^|[.!\\n]\\s*|please |should )(always|never)\\b|\\b(from now on|make sure|don't forget|as I said)\\b"]},
+  {"key": "check", "name": "確認のお願い", "color": "#2f9e5f", "min": 1, "all": ["確認して|確かめて|テストして|テストを|レビューして|見直して|\\b(double.?check|review|verify|run (the )?tests?)\\b"]}
+]

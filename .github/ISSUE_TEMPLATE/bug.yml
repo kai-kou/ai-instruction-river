@@ -1,0 +1,18 @@
+name: 動かない、数が合わない
+description: 指示の文、会話、フォルダの名前は書かないでください
+body:
+  - type: markdown
+    attributes:
+      value: "**`out/` の中のファイルと、自分の記録は貼らないでください。** 画面に出た件数の行だけで十分です。"
+  - type: input
+    id: env
+    attributes: {label: 環境, placeholder: "macOS 27、Python 3.13、Claude CodeとChatGPT"}
+    validations: {required: true}
+  - type: textarea
+    id: command
+    attributes: {label: 実行した行と、画面に出た件数の行, description: "ファイルの場所に名前が入っていたら、消してください", render: text}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: 期待したことと、実際に起きたこと}
+    validations: {required: true}
